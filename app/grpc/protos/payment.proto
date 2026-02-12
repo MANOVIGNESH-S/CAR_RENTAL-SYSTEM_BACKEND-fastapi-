@@ -1,0 +1,168 @@
+syntax = "proto3";
+
+package payment;
+
+service PaymentService {
+  rpc CreatePayment(CreatePaymentRequest) returns (PaymentResponse);
+  rpc GetPayment(GetPaymentRequest) returns (PaymentResponse);
+  rpc ListPayments(ListPaymentsRequest) returns (PaginatedPaymentsResponse);
+  rpc ConfirmPayment(ConfirmPaymentRequest) returns (PaymentResponse);
+  rpc FailPayment(FailPaymentRequest) returns (PaymentResponse);
+  rpc ProcessRefund(RefundRequest) returns (PaymentResponse);
+  rpc UpdatePayment(UpdatePaymentRequest) returns (PaymentResponse);
+  rpc GetPaymentStatistics(Empty) returns (PaymentStatisticsResponse);
+  rpc GetBookingPayment(GetBookingPaymentRequest) returns (PaymentResponse);
+  rpc GetBookingPayments(GetBookingPaymentsRequest) returns (GetBookingPaymentsResponse);
+  rpc GetBookingBalance(GetBookingBalanceRequest) returns (BookingBalanceResponse);
+  rpc GetPendingRefunds(Empty) returns (PendingRefundsResponse);
+}
+
+message Empty {}
+
+message CreatePaymentRequest {
+  string bookingId = 1;
+  int32 userId = 2;
+  double amount = 3;
+  string currency = 4;
+  string paymentMethod = 5;
+  string paymentGateway = 6;
+  optional string merchantTransactionId = 7;
+  int32 currentUserId = 8;
+  optional string paymentType = 9;
+  optional int32 relatedActionId = 10;
+  optional string description = 11;
+  optional double depositAmount = 12;
+  optional double rentalAmount = 13;
+}
+
+message GetPaymentRequest {
+  int32 paymentId = 1;
+  optional int32 userId = 2;
+  bool isAdmin = 3;
+}
+
+message ListPaymentsRequest {
+  int32 page = 1;
+  int32 pageSize = 2;
+  optional int32 userId = 3;
+  optional string bookingId = 4;
+  optional string paymentStatus = 5;
+  optional string paymentGateway = 6;
+  bool isAdmin = 7;
+  optional int32 currentUserId = 8;
+}
+
+message ConfirmPaymentRequest {
+  string paymentId = 1;
+  string transactionId = 2;
+}
+
+message FailPaymentRequest {
+  string paymentId = 1;
+  optional string reason = 2;
+}
+
+message RefundRequest {
+  int32 paymentId = 1;
+  double refundAmount = 2;
+  string refundReason = 3;
+}
+
+message UpdatePaymentRequest {
+  int32 paymentId = 1;
+  optional string paymentStatus = 2;
+  optional string transactionId = 3;
+  optional double refundAmount = 4;
+  optional string refundReason = 5;
+}
+
+message GetBookingPaymentRequest {
+  string bookingId = 1;
+  optional int32 userId = 2;
+  bool isAdmin = 3;
+}
+
+message GetBookingPaymentsRequest {
+  string bookingId = 1;
+  optional int32 userId = 2;
+  bool isAdmin = 3;
+}
+
+message GetBookingPaymentsResponse {
+  repeated PaymentResponse payments = 1;
+}
+
+message GetBookingBalanceRequest {
+  string bookingId = 1;
+  optional int32 userId = 2;
+  bool isAdmin = 3;
+}
+
+message BookingBalanceResponse {
+  string bookingId = 1;
+  double totalAmount = 2;
+  double totalPaid = 3;
+  double totalRefunded = 4;
+  double balanceDue = 5;
+  repeated PaymentResponse payments = 6;
+}
+
+message PaymentResponse {
+  int32 id = 1;
+  string paymentId = 2;
+  string bookingId = 3;
+  int32 userId = 4;
+  double amount = 5;
+  string currency = 6;
+  string paymentMethod = 7;
+  string paymentGateway = 8;
+  optional string merchantTransactionId = 9;
+  optional string transactionId = 10;
+  string paymentStatus = 11;
+  optional string paymentDate = 12;
+  double refundAmount = 13;
+  optional string refundDate = 14;
+  optional string refundReason = 15;
+  string paymentType = 16;
+  optional int32 relatedActionId = 17;
+  optional string description = 18;
+  double depositAmount = 19;
+  double rentalAmount = 20;
+  string createdAt = 21;
+  string updatedAt = 22;
+}
+
+message PaginatedPaymentsResponse {
+  int32 total = 1;
+  int32 page = 2;
+  int32 pageSize = 3;
+  int32 totalPages = 4;
+  repeated PaymentResponse payments = 5;
+}
+
+message PaymentStatisticsResponse {
+  int32 totalPayments = 1;
+  int32 paidPayments = 2;
+  int32 pendingPayments = 3;
+  int32 failedPayments = 4;
+  double totalRevenue = 5;
+  double totalRefunds = 6;
+  double netRevenue = 7;
+}
+
+message RefundItem {
+  string paymentId = 1;
+  string bookingId = 2;
+  int32 userId = 3;
+  string userName = 4;
+  double refundAmount = 5;
+  string refundReason = 6;
+  string paymentType = 7;
+  string status = 8;
+  string createdAt = 9;
+}
+
+message PendingRefundsResponse {
+  int32 total = 1;
+  repeated RefundItem refunds = 2;
+}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
+            background: #f5f5f5; 
+            padding: 20px;
+        }
+
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            background: white; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        }
+
+        .header { 
+            background: linear-gradient(145deg, #00192f 0%, #002d4e 100%);
+            color: white; 
+            padding: 40px 30px; 
+            text-align: center; 
+        }
+
+        .header h1 { font-size: 24px; margin-bottom: 8px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+
+        .content { padding: 40px 30px; }
+
+        .badge { 
+            display: inline-block; 
+            padding: 4px 12px; 
+            border-radius: 12px; 
+            font-size: 12px; 
+            font-weight: 600; 
+            margin-bottom: 15px; 
+            text-transform: uppercase;
+        }
+
+        .greeting { font-size: 16px; color: #333; margin-bottom: 20px; }
+        .title { font-size: 22px; color: #1a1a1a; margin-bottom: 16px; font-weight: 600; }
+        .message { font-size: 16px; line-height: 1.6; color: #666; margin-bottom: 30px; }
+
+        .metadata { 
+            background: #f8f9fa; 
+            border-left: 4px solid #667eea; 
+            padding: 20px; 
+            border-radius: 6px; 
+            margin: 30px 0; 
+        }
+
+        .metadata h3 { margin-bottom: 15px; font-size: 16px; color: #333; }
+        .metadata-item { margin: 10px 0; font-size: 14px; }
+        .metadata-item strong { color: #333; display: inline-block; min-width: 140px; }
+        .metadata-item span { color: #666; }
+
+        .button { 
+            display: inline-block; 
+            padding: 14px 32px; 
+            background: #667eea; 
+            color: white !important; 
+            text-decoration: none; 
+            border-radius: 6px; 
+            margin-top: 20px; 
+            font-weight: 600; 
+            transition: background 0.3s; 
+        }
+
+        .button:hover { background: #5568d3; }
+
+        .footer { 
+            background: #f8f9fa; 
+            padding: 30px; 
+            text-align: center; 
+        }
+
+        .footer p { color: #999; font-size: 13px; margin: 5px 0; }
+        .footer a { color: #999; text-decoration: none; }
+        .footer a:hover { color: #667eea; }
+
+        /* Dynamic state-based styles */
+        .payment_success .badge { background: #d4edda; color: #155724; }
+        .payment_success .metadata { border-left-color: #28a745; }
+
+        .payment_failed .badge { background: #f8d7da; color: #721c24; }
+        .payment_failed .metadata { border-left-color: #dc3545; }
+
+        .booking_confirmed .badge { background: #d1ecf1; color: #0c5460; }
+        .booking_confirmed .metadata { border-left-color: #17a2b8; }
+
+        .booking_cancelled .badge { background: #fff3cd; color: #856404; }
+        .booking_cancelled .metadata { border-left-color: #ffc107; }
+
+        .urgent .badge { background: #f8d7da; color: #721c24; }
+        .urgent .title { color: #dc3545; }
+    </style>
+</head>
+
+<body class="{{ type }}">
+    <div class="container">
+        <div class="header">
+
+            <img src="../assests/logo.png" alt="Wheelzon Logo" width="180">
+
+            <p>Your trusted car rental service</p>
+        </div>
+        
+        <div class="content">
+            <div class="badge">{{ type }}</div>
+            <p class="greeting">Dear {{ user_name }},</p>
+            <h2 class="title">{{ title }}</h2>
+            <p class="message">{{ message }}</p>
+
+            {% if metadata %}
+            <div class="metadata">
+                <h3>📋 Details</h3>
+
+                {% if metadata.bookingId %}
+                <div class="metadata-item">
+                    <strong>Booking ID:</strong> <span>{{ metadata.bookingId }}</span>
+                </div>
+                {% endif %}
+
+                {% if metadata.paymentId %}
+                <div class="metadata-item">
+                    <strong>Payment ID:</strong> <span>{{ metadata.paymentId }}</span>
+                </div>
+                {% endif %}
+
+                {% if metadata.amount %}
+                <div class="metadata-item">
+                    <strong>Amount:</strong> 
+                    <span style="font-weight: 600; color: #28a745;">₹{{ "%.2f"|format(metadata.amount) }}</span>
+                </div>
+                {% endif %}
+
+                {% if metadata.vehicleName %}
+                <div class="metadata-item">
+                    <strong>Vehicle:</strong> <span>{{ metadata.vehicleName }}</span>
+                </div>
+                {% endif %}
+
+                {% if metadata.startDate %}
+                <div class="metadata-item">
+                    <strong>Start Date:</strong> <span>{{ metadata.startDate }}</span>
+                </div>
+                {% endif %}
+
+                {% if metadata.totalAmount %}
+                <div class="metadata-item">
+                    <strong>Total Amount:</strong> 
+                    <span style="font-weight: 600;">₹{{ "%.2f"|format(metadata.totalAmount) }}</span>
+                </div>
+                {% endif %}
+
+                {% if metadata.refundAmount %}
+                <div class="metadata-item">
+                    <strong>Refund Amount:</strong> 
+                    <span style="font-weight: 600; color: #28a745;">₹{{ "%.2f"|format(metadata.refundAmount) }}</span>
+                </div>
+                {% endif %}
+
+                {% if metadata.reason %}
+                <div class="metadata-item">
+                    <strong>Reason:</strong> <span>{{ metadata.reason }}</span>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% if metadata and metadata.deeplink %}
+            <a href="{{ metadata.deeplink }}" class="button">View Details</a>
+            {% else %}
+            <a href="{{ frontend_url }}" class="button">Go to Dashboard</a>
+            {% endif %}
+            
+            {% if type == 'payment_success' %}
+            <p style="margin-top: 30px; padding: 15px; background: #d4edda; border-radius: 6px; color: #155724;">
+                Your payment has been successfully processed. Thank you for choosing our service!
+            </p>
+            {% elif type == 'booking_confirmed' %}
+            <p style="margin-top: 30px; padding: 15px; background: #d1ecf1; border-radius: 6px; color: #0c5460;">
+                🎉 Your booking is confirmed! We look forward to serving you.
+            </p>
+            {% elif type == 'payment_failed' %}
+            <p style="margin-top: 30px; padding: 15px; background: #f8d7da; border-radius: 6px; color: #721c24;">
+                ⚠️ Payment could not be processed. Please try again or contact support.
+            </p>
+            {% endif %}
+        </div>
+        
+        <div class="footer">
+            <p style="font-weight: 600; color: #333; margin-bottom: 10px;">Car Rental System</p>
+            <p>&copy; 2025 Car Rental System. All rights reserved.</p>
+            <p>Chennai, Tamil Nadu, India</p>
+            <p style="margin-top: 15px;">
+                <a href="{{ frontend_url }}/help">Help Center</a> | 
+                <a href="{{ frontend_url }}/contact">Contact Us</a> | 
+                <a href="{{ frontend_url }}/unsubscribe">Unsubscribe</a>
+            </p>
+            <p style="margin-top: 15px; font-size: 11px; color: #bbb;">
+                This email was sent because you have an active account with Car Rental System.
+                If you did not request this notification, please contact support immediately.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

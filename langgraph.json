@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "crs": "app/ai/graph.py:app"
+  },
+  "env": ".env"
+}

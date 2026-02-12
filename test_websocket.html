@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebSocket Notification Test</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", Arial, sans-serif;
+      background: linear-gradient(145deg, #00192f 0%, #002d4e 100%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 10px 50px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      padding: 35px;
+      text-align: center;
+      background: linear-gradient(135deg, #00192f, #002e55);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      font-size: 0.95rem;
+      color: #fd8a51;
+      margin-top: 6px;
+      opacity: 0.85;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 30px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .indicator.connected {
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulse 2s infinite;
+    }
+
+    .indicator.disconnected {
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    .controls {
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .controls label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #ffffff;
+    }
+
+    input {
+      width: 100%;
+      margin-top: 10px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-family: monospace;
+      font-size: 0.9rem;
+      transition: border 0.2s, background 0.2s;
+    }
+
+    input:focus {
+      border-color: #fd8a51;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+
+    .button-group {
+      margin-top: 25px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      flex: 1;
+      min-width: 120px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      color: white;
+      letter-spacing: 0.3px;
+      transition: all 0.25s ease;
+    }
+
+    .btn-connect {
+      background: #fd8a51;
+      box-shadow: 0 0 15px rgba(253, 138, 81, 0.4);
+    }
+
+    .btn-connect:hover {
+      background: #fc7634;
+      transform: translateY(-2px);
+    }
+
+    .btn-disconnect {
+      background: #ef4444;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-disconnect:hover {
+      background: #d93434;
+      transform: translateY(-2px);
+    }
+
+    .btn-clear {
+      background: #00192f;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-clear:hover {
+      background: #002b4a;
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .notifications {
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.03);
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+
+    .notifications h2 {
+      font-size: 1.2rem;
+      color: #fd8a51;
+      font-weight: 700;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 8px;
+    }
+
+    .notification {
+      background: rgba(255, 255, 255, 0.07);
+      border-left: 4px solid #fd8a51;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(4px);
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .notification-title {
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 5px;
+    }
+
+    .notification-message {
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+
+    .notification-time {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    details {
+      margin-top: 20px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #fd8a51;
+      font-size: 0.9rem;
+    }
+
+    .debug {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fd8a51;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 12px;
+      margin-top: 10px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 700px) {
+      .button-group {
+        flex-direction: column;
+      }
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>WebSocket Notification Test</h1>
+      <p>Car Rental System — Real-time Notifications</p>
+    </div>
+
+    <div class="status">
+      <div class="status-left">
+        <span class="indicator disconnected" id="indicator"></span>
+        <div><strong>Status:</strong> <span id="status">Disconnected</span></div>
+      </div>
+      <small>User ID: <span id="userId">-</span></small>
+    </div>
+
+    <div class="controls">
+      <label for="token">JWT Access Token</label>
+      <input type="text" id="token" placeholder="Paste your JWT token here..." />
+      <div class="button-group">
+        <button class="btn-connect" id="connectBtn" onclick="connect()">Connect</button>
+        <button class="btn-disconnect" id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+        <button class="btn-clear" onclick="clearNotifications()">Clear</button>
+      </div>
+    </div>
+
+    <div class="notifications">
+      <h2>Notifications (<span id="count">0</span>)</h2>
+      <div id="notificationList"></div>
+
+      <details>
+        <summary>Debug Console</summary>
+        <div class="debug" id="debug"></div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    let ws = null;
+    let count = 0;
+
+    function log(msg) {
+      const debug = document.getElementById("debug");
+      const time = new Date().toLocaleTimeString();
+      debug.innerHTML = `[${time}] ${msg}<br>` + debug.innerHTML;
+      console.log(msg);
+    }
+
+    function connect() {
+      const token = document.getElementById("token").value.trim();
+      if (!token) {
+        alert("Please enter JWT token");
+        return;
+      }
+
+      log("Connecting...");
+      ws = new WebSocket(`ws://localhost:8000/ws/notifications?token=${token}`);
+
+      ws.onopen = () => {
+        document.getElementById("status").textContent = "Connected";
+        document.getElementById("indicator").className = "indicator connected";
+        document.getElementById("connectBtn").disabled = true;
+        document.getElementById("disconnectBtn").disabled = false;
+        log("Connected");
+        setInterval(() => {
+          if (ws && ws.readyState === WebSocket.OPEN) ws.send("ping");
+        }, 30000);
+      };
+
+      ws.onmessage = (event) => {
+        log("Message: " + event.data);
+        if (event.data === "pong") return;
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type === "connected") {
+            document.getElementById("userId").textContent = data.userId;
+            addNotification("System", data.message, "connected");
+          } else if (data.type === "notification" && data.data) {
+            addNotification(data.data.title, data.data.message, data.data.type);
+          } else if (data.type === "broadcast" && data.data) {
+            addNotification("Broadcast: " + data.data.title, data.data.message, "broadcast");
+          }
+        } catch (e) {
+          addNotification("Raw", event.data, "raw");
+        }
+      };
+
+      ws.onclose = (event) => {
+        log(`Closed (${event.code})`);
+        document.getElementById("status").textContent = "Disconnected";
+        document.getElementById("indicator").className = "indicator disconnected";
+        document.getElementById("connectBtn").disabled = false;
+        document.getElementById("disconnectBtn").disabled = true;
+        document.getElementById("userId").textContent = "-";
+      };
+
+      ws.onerror = () => log("Error");
+    }
+
+    function disconnect() {
+      if (ws) ws.close();
+    }
+
+    function addNotification(title, message, type) {
+      const div = document.createElement("div");
+      div.className = "notification";
+      div.innerHTML = `
+        <div class="notification-title">${title} <span style="color:#9ca3af;font-size:12px;">(${type})</span></div>
+        <div class="notification-message">${message}</div>
+        <div class="notification-time">${new Date().toLocaleTimeString()}</div>
+      `;
+      document.getElementById("notificationList").prepend(div);
+      count++;
+      document.getElementById("count").textContent = count;
+    }
+
+    function clearNotifications() {
+      document.getElementById("notificationList").innerHTML = "";
+      count = 0;
+      document.getElementById("count").textContent = "0";
+    }
+
+    const saved = localStorage.getItem("jwt_token");
+    if (saved) document.getElementById("token").value = saved;
+
+    document.getElementById("token").addEventListener("change", (e) => {
+      localStorage.setItem("jwt_token", e.target.value);
+    });
+
+    log("Ready");
+  </script>
+</body>
+</html>
